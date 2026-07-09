@@ -16,7 +16,7 @@
 \begin{frame}{Rückblick CNNs}
   \begin{itemize}
     \item Bisher eingesetzt zur Bildklassifikation
-    \item Das bedeutet: Das gesamte Bild wird klassifiziert
+    \item Das bedeutet:~Das gesamte Bild wird klassifiziert
     \item Somit wird das Bild \textbf{einer} Klasse zugeordnet
     \item []
     \item<2-> Super für Datensätze wie
@@ -51,7 +51,7 @@
     \item Aber was ist mit Bildern, die mehrere~(verschiedene) Objekte enthalten?
     \item Oft ist auch die Position der Objekte wichtig
     \item[]
-    \item<2-> Beispiel: Autonomes Fahren
+    \item<2-> Beispiel:~Autonomes Fahren
     \item<2-> Zusätzlich zu den erkannten Objekten muss auch deren Position ermittelt werden
   \end{itemize}
 \end{frame}
@@ -64,13 +64,13 @@
         \item[]<2-> Bildecke oben links ist definiert als~(0, 0)\vspace{0.5cm}
         \item<3-> \(box = (box_x, box_y, box_w, box_h)\)
           \begin{itemize}
-            \item \(box_x, box_y\): Mittelpunkt der Box
-            \item \(box_w, box_h\): Breite und Höhe der Box
+            \item \(box_x, box_y\):~Mittelpunkt der Box
+            \item \(box_w, box_h\):~Breite und Höhe der Box
           \end{itemize}
         \item<4-> \(box = (box_{x1}, box_{y1}, box_{x2}, box_{y2})\)
           \begin{itemize}
-            \item \(box_{x1}, box_{y1}\): Koordinaten der linken oberen Ecke
-            \item \(box_{x2}, box_{y2}\): Koordinaten der rechten unteren Ecke
+            \item \(box_{x1}, box_{y1}\):~Koordinaten der linken oberen Ecke
+            \item \(box_{x2}, box_{y2}\):~Koordinaten der rechten unteren Ecke
           \end{itemize}
       \end{enumerate}
   \end{itemize}
@@ -94,14 +94,14 @@
         \item<2-> Intersection over Union~(IoU)
           \begin{itemize}
             \item \(IoU = \frac{A_{inter}}{A_{union}}\)
-            \item \(A_{inter}\): Fläche der Überlappung
-            \item \(A_{union}\): Fläche der Vereinigung
+            \item \(A_{inter}\):~Fläche der Überlappung
+            \item \(A_{union}\):~Fläche der Vereinigung
           \end{itemize}
         \item<2->[]
         \item<3-> IoU ist ein Maß für die Qualität der Bounding Box
           \begin{itemize}
-            \item \(IoU = 1\): Box passt perfekt
-            \item \(IoU = 0\): Box passt gar nicht
+            \item \(IoU = 1\):~Box passt perfekt
+            \item \(IoU = 0\):~Box passt gar nicht
           \end{itemize}
       \end{itemize}
     \end{column}
@@ -128,9 +128,9 @@
         \item[]
 
           \only<2>{
-          \item<2-3> \(TP\): True Positives
-          \item \(FP\): False Positives
-          \item \(FN\): False Negatives
+          \item<2-3> \(TP\):~True Positives
+          \item \(FP\):~False Positives
+          \item \(FN\):~False Negatives
           }
         \item<3->\textbf{Precision:}\\Wie viele der vorhergesagten Objekte sind tatsächlich vorhanden?\\\(\rightarrow\)~\enquote{Treffsicherheit}
         \item<4->\textbf{Recall:}\\Wie viele der tatsächlich vorhandenen Objekte wurden erkannt?\\\(\rightarrow\)~\enquote{Erfassungsrate}
@@ -160,14 +160,14 @@
         \item<2-> Mean Average Precision~(mAP)
           \begin{itemize}
             \item \(mAP = \frac{1}{N} \sum_{i=1}^{N} AP_i\)
-            \item \(AP_i\): Average Precision für Klasse~\(i\)
+            \item \(AP_i\):~Average Precision für Klasse~\(i\)
           \end{itemize}
         \item<2->[]
         \item<3-> Average Precision~(AP)
           \begin{itemize}
             \item \(AP_i = \int_0^1 P(r) dr\)
-            \item \(P(r)\): Precision bei Recall~\(r\)
-            \item In der Praxis: Fläche unter der Precision-Recall-Kurve
+            \item \(P(r)\):~Precision bei Recall~\(r\)
+            \item In der Praxis:~Fläche unter der Precision-Recall-Kurve
           \end{itemize}
       \end{itemize}
     \end{column}
@@ -252,7 +252,7 @@
         \item Faster R-CNN~\cite{Ren2016FasterRCNN}
           \only<5>{
             \begin{itemize}
-              \item Region Proposal Network~(RPN): Regionsvorschläge direkt aus den CNN-Features
+              \item Region Proposal Network~(RPN):~Regionsvorschläge direkt aus den CNN-Features
               \item RPN teilt die CNN-Features mit dem Detektor
             \end{itemize}
           }
@@ -315,7 +315,7 @@
           \item 2 Fully Connected Layer
           \item Maxpooling Layers
           \item (Leaky) ReLU Aktivierungsfunktionen
-          \item Output: \(S \times S \times (B \times 5 + C)\), hier mit \(S=7\), \(B=2\), \(C=20\)
+          \item Output:~\(S \times S \times (B \times 5 + C)\), hier mit \(S=7\), \(B=2\), \(C=20\)
         \end{itemize}
     \end{itemize}
   }

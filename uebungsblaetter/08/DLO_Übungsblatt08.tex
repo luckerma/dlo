@@ -1,0 +1,69 @@
+\documentclass[a4paper, twoside, parskip=half, 11pt, DIV=14, BCOR=12mm, footheight=30pt]{scrartcl}
+%
+%\usepackage{fontspec}
+\usepackage{selnolig}%Selectively disable typographic ligatures
+%
+\usepackage[ngerman]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+%
+\usepackage{graphicx}
+%
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+%
+\usepackage{hyperref}
+%
+\usepackage[footsepline, headsepline]{scrlayer-scrpage}
+\usepackage{lastpage}
+%
+\ihead{DLO 2026}
+\chead{}
+\ohead{Übungsblatt 8}
+%
+\ifoot{TH Köln, Institut für Medien- und Phototechnik\\ Prof.\ Dr.\ Jan Salmen, Jinxin Eisenhut, Luca Uckermann}
+\cfoot{}
+\ofoot{\pagemark}
+%
+\renewcommand*\pagemark{{\usekomafont{pagenumber}{\pagename~\thepage\,/\,\pageref{LastPage}}}}
+%
+%------------------------------------------------------------------------------
+%
+\begin{document}
+%
+Sie dürfen zu diesem Übungsblatt eine Abgabe machen bis spätestens zum \textbf{24.07.}, damit könnten Sie eine der erforderlichen fünf Abgaben schaffen für die ULP.
+\par
+Sie dürfen in Gruppen bis max. drei Personen zusammen arbeiten, aber bitte geben Sie die Zusammenarbeit auf der Abgabe an und bitte geben Sie \textbf{jede(r) individuell} ab.
+\par
+Besuchen Sie gerne das Praktikum am 10.07.
+%
+\par\noindent\rule{\textwidth}{0.5pt}\par
+%
+In dieser Aufgabe untersuchen Sie Hyperparameter-Optimierung mit \href{https://optuna.org/}{\emph{Optuna}}. Nutzen Sie dazu das Notebook \texttt{optuna.ipynb}. Ziel ist nicht, das absolut beste Modell zu trainieren, sondern den Ablauf einer Optuna-Studie zu verstehen, Experimente sauber zu dokumentieren und aus den Ergebnissen begründete Schlüsse zu ziehen.
+\par
+Führen Sie das Notebook zunächst einmal Schritt für Schritt aus. Falls Sie keine \enquote{gute} GPU zur Verfügung haben, dürfen Sie die Anzahl der Samples, Epochen oder Trials reduzieren. Dokumentieren Sie in Ihrer Abgabe aber genau, wie Sie die Vorlage verändert haben.
+\par
+Führen Sie mindestens die folgenden Experimente durch:
+\begin{enumerate}
+  \item Trainieren Sie die vorgegebene Baseline und notieren Sie deren Validation Accuracy.
+  \item Führen Sie eine Optuna-Studie durch.
+  \item Führen Sie eine Vergleichsstudie durch, bei der Sie mindestens einen wichtigen Baustein ändern, z.\,B.:
+    \begin{itemize}
+      \item kleinerer oder größerer Suchraum,
+      \item mehr Trials,
+      \item mehr zu optimierende Hyperparameter,
+    \end{itemize}
+\end{enumerate}
+\par
+Beschreiben Sie mit eigenen Worten, was Optuna optimiert. Gehen Sie dabei auf die Typen des Suchraums ein: kontinuierlich, logarithmisch, kategorial. Erklären Sie außerdem, welche Metrik die \texttt{objective}-Funktion zurückgibt und warum das Testset während der Hyperparameter-Suche nicht verwendet werden darf.
+\par
+Starten Sie nach einer Studie das Optuna Dashboard, z.\,B. aus dem Projektverzeichnis mit folgendem Befehl:
+\begin{verbatim}
+optuna-dashboard sqlite:///runs/optuna_gtsrb/gtsrb_optuna.sqlite3
+\end{verbatim}
+und öffnen Sie anschließend \url{http://localhost:8080/}. Fügen Sie Ihrer Abgabe zwei bis drei aussagekräftige Screenshots aus dem Dashboard hinzu und erklären Sie, was man darauf erkennt.
+%
+\vfill
+%
+\end{document}

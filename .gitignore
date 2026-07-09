@@ -542,6 +542,10 @@ test.py
 *.pdf
 *.zip
 *.pt
+*.ppm
+*.csv
+
+*.sqlite3
 
 tutorials/images/**
 tutorials/data/**

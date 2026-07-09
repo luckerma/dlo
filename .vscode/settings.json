@@ -1,3 +1,8 @@
 {
-  "cSpell.words": ["booktitle", "GTSRB", "urldate"]
+  "cSpell.words": [
+    "booktitle",
+    "GTSRB",
+    "urldate"
+  ],
+  "git.ignoreLimitWarning": true
 }

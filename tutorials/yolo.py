@@ -103,7 +103,6 @@ def process_capture(
 def process_video(
     video_path: str | Path,
     model: YOLO,
-    *,
     start_frame: int = DEFAULT_START_FRAME,
 ) -> None:
     """Process a video file for object detection and display results.
