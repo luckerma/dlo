@@ -11,10 +11,488 @@
 \end{frame}
 
 \setcounter{section}{28}
-\section{Optuna}
+\section{Hyperparameter-Optimierung}
 
-\begin{frame}
-  xd
+\begin{frame}{Motivation}
+  \begin{itemize}
+    \item Beim Training lernen wir \textbf{Parameter}:~Gewichte, Biases,~\ldots
+    \item Vor dem Training wählen wir \textbf{Hyperparameter}:~Lernrate, Batch Size, Architektur, Regularisierung, Optimizer, Augmentation,~\ldots
+    \item[]
+    \item<2-> Deep-Learning-Modelle sind empfindlich gegenüber diesen Entscheidungen
+      \begin{itemize}
+        \item Zu hohe Lernrate \(\rightarrow\)~Divergenz
+        \item Zu geringe Lernrate \(\rightarrow\)~langsames oder schlechtes Training
+        \item Zu wenig Regularisierung \(\rightarrow\)~Overfitting
+        \item Zu viel Regularisierung \(\rightarrow\)~Underfitting
+      \end{itemize}
+    \item[]
+    \item<3-> Hyperparameter-Optimierung~(HPO) sucht systematisch nach guten Konfigurationen
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Wiederholung: Training}
+  \begin{itemize}
+    \item Wir wiederholen den Gradientenabstieg, um diejenigen Parameter \(\mathbf{w}^\star\) für unser Netz zu finden, die den Fehler \(J(\mathbf{w})\) über alle \(n\) Trainingsbeispiele \((\mathbf{x}, \mathbf{y})\) minimieren:
+  \end{itemize}
+  \[
+    \mathbf{w}^\star
+    = \operatorname*{argmin}_{\mathbf{w}} J(\mathbf{w})
+    = \operatorname*{argmin}_{\mathbf{w}}
+    \sum_{i=1}^{n}
+    L\!\left(f\!\left(\mathbf{x}^{(i)}, \mathbf{w}\right), \mathbf{y}^{(i)}\right)
+  \]
+  \begin{itemize}
+    \item<2-> In PyTorch steckt diese innere Optimierung im Trainingsloop: Forward Pass, Loss, Backpropagation, Optimizer Step
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Problemformulierung}
+  \begin{itemize}
+    \item Hyperparameter fassen wir als Konfiguration \(\lambda \in \Lambda\) zusammen
+    \item Für jede Konfiguration trainieren wir neue Gewichte:
+      \[
+        \mathbf{w}^\star(\lambda)
+        =
+        \operatorname*{argmin}_{\mathbf{w}}
+        \sum_{i \in \mathcal{D}_{train}}
+        L\!\left(f\!\left(\mathbf{x}^{(i)}, \mathbf{w}; \lambda\right), \mathbf{y}^{(i)}\right)
+      \]
+    \item Im Notebook bewertet Optuna die Konfiguration über die finale Validation Accuracy:
+      \[
+        \lambda^\star
+        =
+        \operatorname*{argmax}_{\lambda \in \Lambda}
+        \operatorname{Accuracy}_{val}\!\left(\mathbf{w}^\star(\lambda); \lambda\right)
+      \]
+    \item[]
+    \item<2-> Die Testdaten gehören nicht in diese Suche, sondern erst in die finale Bewertung
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{HPO als äußere Schleife}
+  \begin{figure}
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.3cm,
+        every node/.style={font=\small},
+        box/.style={draw, rounded corners, align=center, minimum width=2.7cm, minimum height=0.9cm},
+        arrow/.style={->, thick}
+      ]
+      \node[box, fill=THBlue!10] (sample) {Sampler\\wählt \(\lambda_t\)};
+      \node[box, fill=THOrange!10, right=of sample] (train) {GTSRB-Training\\mit \(\lambda_t\)};
+      \node[box, fill=THGreen!10, right=of train] (eval) {Validation\\Accuracy \(y_t\)};
+      \node[box, fill=THPurple!10, below=of train] (log) {Trial-Historie\\\((\lambda_i, y_i)\)};
+
+      \draw[arrow] (sample) -- (train);
+      \draw[arrow] (train) -- (eval);
+      \draw[arrow] (eval) |- (log);
+      \draw[arrow] (log) -| (sample);
+    \end{tikzpicture}
+    \caption{HPO baut eine zweite Optimierungsschleife um das Modelltraining.}
+  \end{figure}
+  \begin{itemize}
+    \item<2-> Optuna automatisiert diese äußere Schleife~\cite{Akiba2019Optuna,Optuna2026Docs}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Notebook und Übungsblatt}
+  \begin{itemize}
+    \item Aufgabe: Hyperparameter-Optimierung für ein kleines CNN auf GTSRB
+    \item Datensatz: Verkehrszeichenklassifikation mit \(43\) Klassen
+    \item[]
+    \item<2-> Ablauf im Notebook:
+      \begin{enumerate}
+        \item Baseline mit festen Hyperparametern trainieren
+        \item Optuna-Study mit mehreren Trials ausführen
+        \item Vergleichsstudie mit verändertem Suchraum oder Budget durchführen
+        \item Ergebnisse im Notebook und im Optuna Dashboard interpretieren
+      \end{enumerate}
+    \item[]
+    \item<3-> Ziel ist nicht der absolute Bestwert, sondern ein sauber dokumentiertes Experiment
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Was ist ein guter Suchraum?}
+  \begin{itemize}
+    \item Gute HPO beginnt nicht mit dem Optimierer, sondern mit \(\Lambda\)
+    \item[]
+    \item<2-> Suchräume sollten \textbf{fachlich plausibel} und \textbf{budgetbewusst} sein
+      \begin{itemize}
+        \item Lernrate typischerweise logarithmisch
+        \item Batch Size als kleine diskrete Auswahl
+        \item Dropout begrenzt, z.\,B. \(0.0\) bis \(0.45\)
+        \item Modellbreite nur so groß, wie das Trial-Budget es erlaubt
+        \item Augmentation nur so stark, dass Verkehrszeichen erkennbar bleiben
+      \end{itemize}
+    \item[]
+    \item<3-> Faustregel: Erst die wenigen Parameter optimieren, die stark wirken
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Suchraum im Notebook}
+  \begin{center}
+    \scriptsize
+    \begin{tabular}{lll}
+      \textbf{Hyperparameter} & \textbf{Wertebereich} & \textbf{Optuna-API}\\
+      \hline
+      \texttt{batch\_size} & \(64, 128\) & \texttt{suggest\_categorical}\\
+      \texttt{width} & \(0.5, 1.0, 1.5\) & \texttt{suggest\_categorical}\\
+      \texttt{dropout} & \(0.0\) bis \(0.45\) & \texttt{suggest\_float}\\
+      \texttt{optimizer} & \texttt{AdamW}, \texttt{SGD} & \texttt{suggest\_categorical}\\
+      \texttt{lr} & \(10^{-4}\) bis \(3\cdot10^{-2}\) & \texttt{suggest\_float(..., log=True)}\\
+      \texttt{weight\_decay} & \(10^{-6}\) bis \(10^{-2}\) & \texttt{suggest\_float(..., log=True)}\\
+      \texttt{augmentation} & \texttt{True}, \texttt{False} & \texttt{suggest\_categorical}\\
+    \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item<2-> Das Übungsblatt fragt genau nach diesen Typen: kontinuierlich, logarithmisch, kategorial
+    \item<3-> Einige Parameter sind bedingt: \texttt{momentum} nur bei \texttt{SGD}, Augmentation-Stärke nur bei \texttt{augmentation=True}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=7]{Optuna: Minimalbeispiel}
+  \begin{lstlisting}[language=Python]
+import optuna
+
+def toy_objective(trial):
+    x = trial.suggest_float("x", -10.0, 10.0)
+    y = trial.suggest_float("y", -10.0, 10.0)
+    return x**2 + y**2
+
+toy_study = optuna.create_study(
+    direction="minimize",
+    sampler=optuna.samplers.TPESampler(seed=42),
+)
+toy_study.optimize(toy_objective, n_trials=100)
+
+print(toy_study.best_value)
+print(toy_study.best_params)
+  \end{lstlisting}
+  \begin{itemize}
+    \item \texttt{Trial}: ein Lauf der Zielfunktion
+    \item \texttt{Study}: Sammlung aller Trials und deren Resultate
+    \item \texttt{Objective}: Python-Funktion, die einen skalaren Score zurückgibt
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Suchraum in Python}
+  \begin{lstlisting}[language=Python]
+def suggest_hyperparameters(trial):
+    params = {
+        "batch_size": trial.suggest_categorical("batch_size", [64, 128]),
+        "width": trial.suggest_categorical("width", [0.5, 1.0, 1.5]),
+        "dropout": trial.suggest_float("dropout", 0.0, 0.45),
+        "optimizer": trial.suggest_categorical("optimizer", ["AdamW", "SGD"]),
+        "lr": trial.suggest_float("lr", 1e-4, 3e-2, log=True),
+        "weight_decay": trial.suggest_float("weight_decay", 1e-6, 1e-2, log=True),
+        "augmentation": trial.suggest_categorical("augmentation", [True, False]),
+    }
+    return params
+  \end{lstlisting}
+  \begin{itemize}
+    \item Namen wie \texttt{lr}, \texttt{dropout}, \texttt{optimizer} werden Teil der Trial-Historie
+    \item Dadurch erscheinen sie später im DataFrame und im Dashboard
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Bedingte Hyperparameter}
+  \begin{lstlisting}[language=Python]
+if params["optimizer"] == "SGD":
+    params["momentum"] = trial.suggest_float(
+        "momentum",
+        0.80,
+        0.98,
+    )
+
+if params["augmentation"]:
+    params["rotation_degrees"] = trial.suggest_float(
+        "rotation_degrees",
+        0.0,
+        12.0,
+    )
+    params["brightness"] = trial.suggest_float("brightness", 0.0, 0.30)
+  \end{lstlisting}
+  \begin{itemize}
+    \item \textbf{Define-by-run}: Der Suchraum entsteht während der Ausführung des Objective-Codes
+    \item Kein separates DSL nötig: Der Suchraum ist normaler Python-Code
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Baseline ohne Optuna}
+  \begin{lstlisting}[language=Python]
+BASELINE_PARAMS = {
+    "width": 1.0,
+    "dropout": 0.20,
+    "optimizer": "AdamW",
+    "lr": 1e-3,
+    "weight_decay": 1e-4,
+}
+
+baseline_history = fit(
+    model=baseline_model,
+    train_loader=baseline_train_loader,
+    val_loader=baseline_val_loader,
+    optimizer=baseline_optimizer,
+    max_epochs=EPOCHS,
+    device=device,
+)
+  \end{lstlisting}
+  \begin{itemize}
+    \item Das Übungsblatt verlangt: Baseline trainieren und Validation Accuracy notieren
+    \item Die Baseline ist der Referenzpunkt für die Optuna-Studie
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Objective im Notebook}
+  \begin{lstlisting}[language=Python]
+def objective(trial):
+    seed_everything(SEED + trial.number)
+    params = suggest_hyperparameters(trial)
+
+    train_loader, val_loader = make_train_val_loaders(
+        train_subset_indices=train_indices,
+        val_subset_indices=val_indices,
+        train_transform=train_transform,
+        batch_size=int(params["batch_size"]),
+        seed=SEED + trial.number,
+    )
+
+    model = build_model(params).to(device)
+    optimizer = build_optimizer(model, params)
+    history = fit(model, train_loader, val_loader, optimizer, EPOCHS, device, trial)
+
+    return history[-1]["val_accuracy"]
+  \end{lstlisting}
+  \begin{itemize}
+    \item Optuna optimiert hier die \textbf{finale Validation Accuracy}
+    \item Deshalb wird die Study mit \texttt{direction="maximize"} erstellt
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Sampler in Optuna}
+  \begin{itemize}
+    \item Sampler schlagen neue Hyperparameterwerte vor
+    \item Optuna bringt mehrere Strategien mit~\cite{Optuna2026Docs}
+      \begin{itemize}
+        \item \texttt{TPESampler}: im Toy-Beispiel explizit verwendet
+        \item \texttt{RandomSampler}: gute Vergleichsbaseline
+        \item \texttt{GridSampler}: kleine, diskrete Suchräume
+      \end{itemize}
+    \item[]
+    \item<2-> Im GTSRB-Notebook wird kein Sampler explizit gesetzt; für eine Vergleichsstudie darf man ihn bewusst austauschen
+    \item[]
+    \item<3-> Wichtig: Der beste Sampler rettet keinen schlecht gewählten Suchraum
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Pruning}
+  \begin{itemize}
+    \item Pruning beendet wenig vielversprechende Trials frühzeitig
+    \item Idee: Wenn ein Modell nach wenigen Epochen deutlich schlechter ist, muss es nicht bis zum Ende trainiert werden
+    \item[]
+    \item<2-> Im Notebook:
+      \begin{itemize}
+        \item Nach jeder Epoche wird die Validation Accuracy gemeldet
+        \item \texttt{MedianPruner} vergleicht Zwischenwerte mit bisherigen Trials
+        \item Wird ein Trial gepruned, zählt das trotzdem als dokumentierter Trial-Zustand
+      \end{itemize}
+    \item[]
+    \item<3-> Pruning spart Budget nur dann sinnvoll, wenn Zwischenmetriken aussagekräftig sind
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Pruning im Trainingsloop}
+  \begin{lstlisting}[language=Python]
+for epoch in range(max_epochs):
+    train_metrics = train_one_epoch(...)
+    val_metrics = evaluate(...)
+
+    row = {
+        "epoch": epoch + 1,
+        "train_accuracy": train_metrics["accuracy"],
+        "val_accuracy": val_metrics["accuracy"],
+    }
+
+    if trial is not None:
+        trial.report(row["val_accuracy"], step=epoch)
+        if trial.should_prune():
+            raise optuna.TrialPruned()
+  \end{lstlisting}
+  \begin{itemize}
+    \item \texttt{report}: Zwischenwert an Optuna melden
+    \item \texttt{should\_prune}: Entscheidung des Pruners abfragen
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Study konfigurieren}
+  \begin{lstlisting}[language=Python]
+storage_path = RUN_DIR / "gtsrb_optuna.sqlite3"
+pruner = optuna.pruners.MedianPruner()
+
+study = optuna.create_study(
+    study_name="gtsrb-cnn",
+    storage=f"sqlite:///{storage_path.as_posix()}",
+    pruner=pruner,
+    direction="maximize",
+    load_if_exists=True,
+)
+
+study.optimize(objective, n_trials=N_TRIALS, show_progress_bar=True)
+  \end{lstlisting}
+  \begin{itemize}
+    \item \texttt{storage}: persistente Historie, Fortsetzen, Dashboard
+    \item \texttt{N\_TRIALS}: Budget der Studie, im Notebook zunächst \(10\)
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Validierung und Testset}
+  \begin{itemize}
+    \item HPO optimiert auf dem Validierungsset
+    \item Das Validierungsset wird damit indirekt Teil des Trainingsprozesses
+    \item[]
+    \item<2-> Konsequenz für das Übungsblatt:
+      \begin{itemize}
+        \item Validation Accuracy für Baseline und Trials berichten
+        \item Testdaten während der Hyperparameter-Suche nicht verwenden
+        \item Test Accuracy erst nach finalem Training mit der besten Konfiguration auswerten
+      \end{itemize}
+    \item[]
+    \item<3-> Sonst optimieren wir nicht nur Hyperparameter, sondern auch Zufall und Datenleckagen
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Welche Metrik optimieren?}
+  \begin{itemize}
+    \item Die Objective-Metrik muss zur Aufgabe passen
+    \item Im Notebook ist die Aufgabe Klassifikation auf GTSRB
+    \item[]
+    \item<2-> Daher:
+      \begin{itemize}
+        \item \texttt{fit} speichert pro Epoche \texttt{train\_accuracy} und \texttt{val\_accuracy}
+        \item \texttt{objective} gibt \texttt{history[-1]["val\_accuracy"]} zurück
+        \item \texttt{create\_study(direction="maximize")} sucht den höchsten Wert
+      \end{itemize}
+    \item[]
+    \item<3-> Eine andere Anwendung könnte eine andere Metrik brauchen, z.\,B. F1 bei unausgewogenen Klassen
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Ergebnisse analysieren}
+  \begin{lstlisting}[language=Python]
+state_counts = {
+    state.name: sum(trial.state == state for trial in study.trials)
+    for state in TrialState
+}
+
+best_trial = study.best_trial
+print(best_trial.number)
+print(best_trial.value)       # Validation Accuracy
+print(best_trial.params)
+print(best_trial.user_attrs)  # z.B. n_params
+  \end{lstlisting}
+  \begin{itemize}
+    \item Nicht nur den besten Trial anschauen
+    \item Auch Trial-Zustände, Parameterbereiche und robuste Trends interpretieren
+    \item Einzelne Glückstreffer sind weniger überzeugend als wiedererkennbare Muster
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Optuna Dashboard}
+  \begin{lstlisting}
+optuna-dashboard sqlite:///runs/optuna_gtsrb/gtsrb_optuna.sqlite3
+  \end{lstlisting}
+  \begin{itemize}
+    \item Danach im Browser öffnen: \url{http://localhost:8080/}
+    \item Für die Abgabe: zwei bis drei aussagekräftige Screenshots
+    \item Sinnvolle Ansichten:
+      \begin{itemize}
+        \item Optimization History: verbessert sich der beste Wert?
+        \item Parameter Slice: welche Bereiche wirken gut oder schlecht?
+        \item Trial-Tabelle: welche Trials sind complete, pruned oder failed?
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Vergleichsstudie}
+  \begin{itemize}
+    \item Das Übungsblatt verlangt eine zweite Studie mit mindestens einer bewussten Änderung
+    \item Beispiele:
+      \begin{itemize}
+        \item kleinerer oder größerer Suchraum
+        \item mehr Trials
+        \item mehr zu optimierende Hyperparameter
+        \item anderer Sampler, z.\,B. Random Search als Vergleich
+      \end{itemize}
+    \item[]
+    \item<2-> Wichtig für die Dokumentation:
+      \begin{itemize}
+        \item Was wurde verändert?
+        \item Warum ist diese Änderung plausibel?
+        \item Wie verändert sich die Validation Accuracy gegenüber Baseline und erster Study?
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Praxis: HPO-Budget}
+  \begin{itemize}
+    \item HPO ist selbst ein Experiment mit Budget
+    \item Budgetdimensionen:
+      \begin{itemize}
+        \item Anzahl Trials, im Notebook zunächst \texttt{N\_TRIALS = 10}
+        \item Epochen pro Trial, im Notebook zunächst \texttt{EPOCHS = 10}
+        \item Batch Size und Modellbreite
+        \item Datensatzanteil, falls keine gute GPU verfügbar ist
+        \item Anzahl Seeds für eine robuste finale Aussage
+      \end{itemize}
+    \item[]
+    \item<2-> Wenn Budget reduziert wird, muss die Änderung in der Abgabe dokumentiert werden
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile,shrink=8]{Finales Training und Testen}
+  \begin{lstlisting}[language=Python]
+best_params = dict(study.best_params)
+
+final_model = build_model(best_params).to(device)
+final_optimizer = build_optimizer(final_model, best_params)
+
+final_history = fit(
+    model=final_model,
+    train_loader=final_train_loader,
+    val_loader=final_val_loader,
+    optimizer=final_optimizer,
+    max_epochs=EPOCHS,
+    device=device,
+)
+
+test_metrics = evaluate(final_model, test_loader, nn.CrossEntropyLoss(), device)
+  \end{lstlisting}
+  \begin{itemize}
+    \item Erst nach der HPO wird auf dem Testset ausgewertet
+    \item In einer ernsthaften Studie: beste Konfiguration über mehrere Seeds neu trainieren
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Praktische Strategie}
+  \begin{enumerate}
+    \item Baseline manuell trainieren und Validation Accuracy notieren
+    \item Kleinen, plausiblen Suchraum definieren
+    \item Optuna-Study mit Pruning ausführen
+    \item Ergebnisse im Notebook und Dashboard prüfen
+    \item Vergleichsstudie mit einer klaren Änderung durchführen
+    \item Beste Konfiguration final trainieren
+    \item Testset nur für die finale Aussage nutzen
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Zusammenfassung}
+  \begin{itemize}
+    \item Training optimiert Gewichte \(\mathbf{w}\); HPO optimiert Hyperparameter \(\lambda\)
+    \item Im Übungsblatt optimiert Optuna die finale Validation Accuracy eines kleinen GTSRB-CNNs
+    \item Der Suchraum enthält kategoriale, kontinuierliche, logarithmische und bedingte Parameter
+    \item \texttt{MedianPruner}, SQLite-Storage und Dashboard helfen beim effizienten und nachvollziehbaren Experimentieren
+    \item Das Testset bleibt bis zur finalen Bewertung unberührt
+  \end{itemize}
 \end{frame}
 
 \begin{frame}[allowframebreaks, noframenumbering, plain]{Quellen}
