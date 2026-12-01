@@ -1,0 +1,388 @@
+\documentclass[english]{beamer}
+
+\input{../shared/config.tex}
+%\input{../shared/math.tex}
+
+\graphicspath{{../shared/yolo/}}
+
+\title[BV2]{Pattern Recognition}
+\subtitle{Lecture at TH Köln, Winter Semester 2026/27}
+\author[Luca Uckermann]{Luca Uckermann}
+\institute[TH Köln]{
+  \includegraphics[width=0.2\textwidth]{../shared/thk_logo.png}\\\vspace{0.5cm}
+  Faculty of Information, Media and Electrical Engineering\\
+  Institute of Media and Imaging Technology\\
+}
+\date{2026-12-03}
+
+\hypersetup{
+  pdfauthor={Luca Uckermann},
+  pdftitle={Pattern Recognition -- Object Detection},
+  pdfsubject={Lecture at TH Köln, Winter Semester 2026/27},
+  pdfkeywords={Pattern Recognition, Object Detection, TH Köln, Lecture},
+}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\setcounter{section}{18}
+\section{Object Detection}
+
+\begin{frame}{CNN Recap}
+  \begin{itemize}
+    \item So far, we have used CNNs for image classification
+    \item The CNN classifies the entire image
+    \item It assigns \textbf{one} class to the image
+    \item []
+    \item<2-> This works well for datasets such as
+      \begin{itemize}
+        \item \textit{ImageNet}~(see Fig.~\ref{fig:imagenet})
+        \item \textit{GTSRB}~(see Fig.~\ref{fig:gtsrb})
+        \item \ldots
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{ImageNet}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{Deng2009ImageNet_fig-1.pdf}
+    \caption{Examples from the ImageNet dataset~\cite[Fig.~1]{Deng2009ImageNet}}
+    \label{fig:imagenet}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{GTSRB}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{gtsrb_classes.jpg}
+    \caption{Examples from the GTSRB dataset~\cite[Fig.~3]{Stallkamp2011GTSRBCompetition}}
+    \label{fig:gtsrb}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Object Detection}
+  \begin{itemize}
+    \item What if an image contains multiple objects, possibly of different classes?
+    \item The locations of those objects often matter
+    \item[]
+    \item<2-> Autonomous driving is one example
+    \item<2-> The system must identify each object and determine its location
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bounding Boxes}\label{frame:bounding_box}
+  \begin{itemize}
+    \item Bounding boxes are rectangles that enclose objects in an image
+    \item Two common formats
+      \begin{enumerate}
+        \item[]<2-> The top-left corner of the image is~(0, 0)\vspace{0.5cm}
+        \item<3-> \(box = (box_x, box_y, box_w, box_h)\)
+          \begin{itemize}
+            \item \(box_x, box_y\) give the center of the box
+            \item \(box_w, box_h\) give the width and height
+          \end{itemize}
+        \item<4-> \(box = (box_{x1}, box_{y1}, box_{x2}, box_{y2})\)
+          \begin{itemize}
+            \item \(box_{x1}, box_{y1}\) give the top-left corner
+            \item \(box_{x2}, box_{y2}\) give the bottom-right corner
+          \end{itemize}
+      \end{enumerate}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bounding Boxes}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-6.pdf}
+    \caption{Bounding boxes in images~\cite[Fig.~6]{Redmon2016YOLO}}
+    \label{fig:bounding_box}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{Intersection over Union~(IoU)}
+  \begin{columns}
+    \begin{column}{0.6\textwidth}
+      \begin{itemize}
+        \item How well does a bounding box fit?
+        \item[]
+        \item<2-> Intersection over Union~(IoU)
+          \begin{itemize}
+            \item \(IoU = \frac{A_{inter}}{A_{union}}\)
+            \item \(A_{inter}\) is the area of overlap
+            \item \(A_{union}\) is the area of the union
+          \end{itemize}
+        \item<2->[]
+        \item<3-> IoU measures how closely two boxes match
+          \begin{itemize}
+            \item \(IoU = 1\) for a perfect match
+            \item \(IoU = 0\) for no overlap
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.4\textwidth}
+      \begin{figure}
+        \centering
+        \only<2->{
+          \includegraphics[width=0.9\textwidth]{bishop2023deep_fig-10_20.pdf}
+          \caption{IoU~\cite[Fig.~10.20]{Bishop2023Deep}}
+          \label{fig:iou_example}
+        }
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[shrink=8]{Precision and Recall}
+  \begin{columns}
+    \begin{column}{0.4\textwidth}
+      \begin{itemize}
+        \item \(Precision = \frac{TP}{TP + FP}\)
+        \item \(Recall = \frac{TP}{TP + FN}\)
+        \item[]
+
+          \only<2>{
+          \item<2-3> \(TP\) counts true positives
+          \item \(FP\) counts false positives
+          \item \(FN\) counts false negatives
+          }
+        \item<3-> \textbf{Precision}\\\enquote{When the model reports a detection, how often is it right?}
+        \item<4-> \textbf{Recall}\\\enquote{Of all the objects actually present, what fraction does the model detect?}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.6\textwidth}
+      \begin{figure}
+        \centering
+        \only<2->{
+          \resizebox{0.9\textwidth}{!}{\input{../shared/yolo/conf-matrix-tikz.tex}}
+          \caption{Confusion Matrix}
+          %\includegraphics[width=0.9\textwidth]{Scikitlearn2025Confusion_confusion_matrix.png}
+          %\caption{Confusion Matrix~\cite{Scikitlearn2025Confusion}}
+          \label{fig:confusion_matrix}
+        }
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Mean Average Precision~(mAP)}
+  \begin{columns}
+    \begin{column}{0.6\textwidth}
+      \begin{itemize}
+        \item How well does a detector perform?\\\cite{Everingham2010VOC,Lin2014COCO}
+        \item[]
+        \item<2-> Mean Average Precision~(mAP)
+          \begin{itemize}
+            \item \(mAP = \frac{1}{N} \sum_{i=1}^{N} AP_i\)
+            \item \(AP_i\) is the average precision for class~\(i\)
+          \end{itemize}
+        \item<2->[]
+        \item<3-> Average Precision~(AP)
+          \begin{itemize}
+            \item \(AP_i = \int_0^1 P(r) dr\)
+            \item \(P(r)\) is the precision at recall~\(r\)
+            \item In practice, use the area under the precision--recall curve
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{figure}
+        \centering
+        \only<3->{
+          \resizebox{0.9\textwidth}{!}{\input{../shared/yolo/pr-curve-tikz.tex}}
+          \caption{Precision--recall curve}
+          \label{fig:pr_curve}
+        }
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Regression Output}
+  \begin{columns}
+    \begin{column}{0.6\textwidth}
+      \begin{itemize}
+        \item OverFeat~\cite{Sermanet2013Overfeat} adds a regression output to a standard CNN
+        \item The four outputs specify the bounding box coordinates~(see slide~\ref{frame:bounding_box})
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{figure}
+        \centering
+        \only<2->{
+          \includegraphics[width=0.6\textwidth]{Fleuret2022DLC_overfeat.png}
+          \caption{Additional regression output~\cite[Sec.~8.3.2]{Fleuret2022DLC}}
+          \label{fig:regression_output}
+        }
+      \end{figure}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sliding Windows}\label{frame:sliding_windows}
+  \begin{itemize}
+    \item A simple object detection method
+    \item A window moves across the image one step at a time
+    \item At each position, a CNN checks whether the window contains an object
+    \item[]
+    \item<2-> The method is \textbf{computationally expensive}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Region Proposals}
+  \begin{itemize}
+    \item Region proposal algorithms suggest image regions that may contain objects
+    \item They use image features such as colors, edges, and textures
+    \item This reduces the number of CNN calls compared with sliding windows~(see slide~\ref{frame:sliding_windows})
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Two-Stage Object Detectors}
+  \only<1-2>{
+    \begin{enumerate}
+      \item Propose candidate regions
+      \item Classify the regions and predict their bounding boxes
+    \end{enumerate}
+  }
+  \begin{itemize}
+    \item<2->[]
+    \item<2-> Examples
+      \begin{itemize}
+        \item R-CNN~\cite{Girshick2014RCNN}
+          \only<3>{
+            \begin{itemize}
+              \item Selective Search~\cite{Uijlings2013Selective} proposes regions
+              \item A CNN processes each region separately
+              \item Separate classification and regression steps use these features to identify and locate objects
+            \end{itemize}
+          }
+        \item Fast R-CNN~\cite{girshick2015FastRCNN}
+          \only<4>{
+            \begin{itemize}
+              \item The CNN processes the entire image once and shares its features across regions
+              \item End-to-end training optimizes classification and regression together
+            \end{itemize}
+          }
+        \item Faster R-CNN~\cite{Ren2016FasterRCNN}
+          \only<5>{
+            \begin{itemize}
+              \item A Region Proposal Network~(RPN) proposes regions directly from CNN features
+              \item The RPN and the detector share the CNN features
+            \end{itemize}
+          }
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Single-Stage Object Detectors}
+  \only<1-2>{
+    \begin{itemize}
+      \item Detection takes place in a single step
+      \item The detector processes the entire image without a separate region proposal stage
+      \item It directly predicts bounding boxes \textbf{and} classes
+    \end{itemize}
+  }
+  \begin{itemize}
+    \item<2->[]
+    \item<2-> Examples
+      \begin{itemize}
+        \item YOLO~\cite{Redmon2016YOLO}
+          \only<3>{
+            \begin{itemize}
+              \item YOLO divides the image into an \(S \times S\) grid
+              \item For each cell, YOLO predicts \(B\) bounding boxes and \(C\) class probabilities
+            \end{itemize}
+          }
+        \item SSD~\cite{Liu2016SSD}
+          \only<4>{
+            \begin{itemize}
+              \item Additional convolutional layers produce feature maps at different scales
+              \item This helps SSD detect objects of different sizes
+              \item SSD predicts bounding boxes and classes on multiple feature maps
+            \end{itemize}
+          }
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{YOLO}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-2.pdf}
+    \caption{YOLO model with a \(7 \times 7\) grid~\cite[Fig.~2]{Redmon2016YOLO}}
+    \label{fig:yolo_model}
+  \end{figure}
+\end{frame}
+
+\begin{frame}{YOLO}
+  \begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-3.pdf}
+    \caption{YOLO architecture~\cite[Fig.~3]{Redmon2016YOLO}}
+    \label{fig:yolo_architecture}
+  \end{figure}
+  \only<2->{
+    \begin{itemize}
+      \item The architecture uses familiar components
+        \begin{itemize}
+          \item 24 convolutional layers
+          \item 2 fully connected layers
+          \item Max pooling layers
+          \item (Leaky) ReLU activation functions
+          \item Output shape \(S \times S \times (B \times 5 + C)\) with \(S=7\), \(B=2\), \(C=20\)
+        \end{itemize}
+    \end{itemize}
+  }
+\end{frame}
+
+\begin{frame}[fragile]{YOLO}
+  \begin{itemize}
+    \item YOLO continues to evolve
+    \item YOLO/YOLOv1~(2016) -- YOLO12~(2025) -- YOLO26~(2026)
+    \item[]
+    \item<2-> Integrating YOLO into your own projects is getting easier~\cite{Ultralytics2026Yolo}
+  \end{itemize}
+  \onslide<3->
+  \begin{lstlisting}[caption={Installing the \textit{ultralytics} package},language=Bash,gobble=4,xleftmargin=\leftmargini,xrightmargin=\leftmargini]
+    pip install ultralytics
+  \end{lstlisting}
+  \onslide<4->
+  \begin{lstlisting}[caption={Using a YOLO model},language=Python,gobble=4,xleftmargin=\leftmargini,xrightmargin=\leftmargini]
+    from ultralytics import YOLO
+
+    model = YOLO("yolo26n.pt")
+    results = model.predict(source="video.mp4")
+    results[0].plot()
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Summary}
+  \begin{itemize}
+    \item<1-> Object detection is an important application of CNNs
+    \item<2-> Two common types of object detector
+      \begin{itemize}
+        \item Two-stage detectors such as R-CNN, Fast R-CNN, and Faster R-CNN
+        \item Single-stage detectors such as \textbf{YOLO} and SSD
+      \end{itemize}
+    \item<3-> Two-stage detectors are generally more accurate, while single-stage detectors are generally faster
+    \item<4-> YOLO is popular for real-time object detection
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Further Topics}
+  \begin{itemize}
+    \item Image segmentation
+    \item Transformer-based detectors such as DETR~\cite{Carion2020End}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}[allowframebreaks, noframenumbering, plain]{References}
+  \sloppy
+  \printbibliography
+\end{frame}
+
+\end{document}

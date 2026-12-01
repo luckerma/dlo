@@ -1,8 +1,10 @@
-\documentclass{beamer}
+\documentclass[ngerman]{beamer}
 
-\input{./resources/config.tex}
-\input{./resources/colors.tex}
-%\input{./resources/math.tex}
+\input{../shared/config.tex}
+\input{../shared/dlo-metadata.tex}
+%\input{../shared/math.tex}
+
+\graphicspath{{../shared/yolo/}}
 
 \begin{document}
 
@@ -31,7 +33,7 @@
 \begin{frame}{ImageNet}
   \begin{figure}
     \centering
-    \includegraphics[width=0.9\textwidth]{./resources/images/Deng2009ImageNet_fig-1.pdf}
+    \includegraphics[width=0.9\textwidth]{Deng2009ImageNet_fig-1.pdf}
     \caption{Auszug aus dem ImageNet-Datensatz~\cite[Abb.~1]{Deng2009ImageNet}}
     \label{fig:imagenet}
   \end{figure}
@@ -40,7 +42,7 @@
 \begin{frame}{GTSRB}
   \begin{figure}
     \centering
-    \includegraphics[width=0.9\textwidth]{./resources/images/gtsrb_classes.jpg}
+    \includegraphics[width=0.9\textwidth]{gtsrb_classes.jpg}
     \caption{Auszug aus dem GTSRB-Datensatz~\cite[Abb.~3]{Stallkamp2011GTSRBCompetition}}
     \label{fig:gtsrb}
   \end{figure}
@@ -79,7 +81,7 @@
 \begin{frame}{Bounding Boxen}
   \begin{figure}
     \centering
-    \includegraphics[width=0.9\textwidth]{./resources/images/Redmon2016YOLO_fig-6.pdf}
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-6.pdf}
     \caption{Bounding Boxen in Bildern~\cite[Abb.~6]{Redmon2016YOLO}}
     \label{fig:bounding_box}
   \end{figure}
@@ -110,7 +112,7 @@
       \begin{figure}
         \centering
         \only<2->{
-          \includegraphics[width=0.9\textwidth]{./resources/images/Bishop2023Deep_fig-10_20.pdf}
+          \includegraphics[width=0.9\textwidth]{bishop2023deep_fig-10_20.pdf}
           \caption{IoU~\cite[Abb.~10.20]{Bishop2023Deep}}
           \label{fig:iou_example}
         }
@@ -140,9 +142,9 @@
       \begin{figure}
         \centering
         \only<2->{
-          \resizebox{0.9\textwidth}{!}{\input{./resources/images/conf-matrix-tikz.tex}}
+          \resizebox{0.9\textwidth}{!}{\input{../shared/yolo/conf-matrix-tikz.tex}}
           \caption{Confusion Matrix}
-          %\includegraphics[width=0.9\textwidth]{./resources/images/Scikitlearn2025Confusion_confusion_matrix.png}
+          %\includegraphics[width=0.9\textwidth]{Scikitlearn2025Confusion_confusion_matrix.png}
           %\caption{Confusion Matrix~\cite{Scikitlearn2025Confusion}}
           \label{fig:confusion_matrix}
         }
@@ -175,7 +177,7 @@
       \begin{figure}
         \centering
         \only<3->{
-          \resizebox{0.9\textwidth}{!}{\input{./resources/images/pr-curve-tikz.tex}}
+          \resizebox{0.9\textwidth}{!}{\input{../shared/yolo/pr-curve-tikz.tex}}
           \caption{PR-Kurve}
           \label{fig:pr_curve}
         }
@@ -196,7 +198,7 @@
       \begin{figure}
         \centering
         \only<2->{
-          \includegraphics[width=0.6\textwidth]{./resources/images/Fleuret2022DLC_overfeat.png}
+          \includegraphics[width=0.6\textwidth]{Fleuret2022DLC_overfeat.png}
           \caption{Zusätzliche Regressionsausgabe~\cite[Kapitel~8.3.2]{Fleuret2022DLC}}
           \label{fig:regression_output}
         }
@@ -294,7 +296,7 @@
 \begin{frame}{YOLO}
   \begin{figure}
     \centering
-    \includegraphics[width=0.9\textwidth]{./resources/images/Redmon2016YOLO_fig-2.pdf}
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-2.pdf}
     \caption{YOLO-Modell, \(7 \times 7\)-Gitter~\cite[Abb.~2]{Redmon2016YOLO}}
     \label{fig:yolo_model}
   \end{figure}
@@ -303,7 +305,7 @@
 \begin{frame}{YOLO}
   \begin{figure}
     \centering
-    \includegraphics[width=0.9\textwidth]{./resources/images/Redmon2016YOLO_fig-3.pdf}
+    \includegraphics[width=0.9\textwidth]{Redmon2016YOLO_fig-3.pdf}
     \caption{YOLO-Architektur~\cite[Abb.~3]{Redmon2016YOLO}}
     \label{fig:yolo_architecture}
   \end{figure}

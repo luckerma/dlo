@@ -1,0 +1,28 @@
+\begin{tikzpicture}[
+        every node/.style={minimum size=1.2cm, anchor=center},
+        every path/.style={draw},
+        class/.style={font=\bfseries}
+    ]
+
+    \newcommand{\confmatdog}{\iflanguage{ngerman}{Hund}{Dog}}
+    \newcommand{\confmatcat}{\iflanguage{ngerman}{Katze}{Cat}}
+    \newcommand{\confmatmouse}{\iflanguage{ngerman}{Maus}{Mouse}}
+
+    % Matrix
+    \matrix (confmat) [matrix of nodes, nodes in empty cells,
+        nodes={draw, minimum width=1.8cm, minimum height=1.2cm, anchor=center},
+        column sep=0.2cm, row sep=0.2cm,
+        row 1/.style={nodes={draw=none, font=\bfseries}},
+        column 1/.style={nodes={draw=none, font=\bfseries, rotate=90}},
+    ] {
+                      & \confmatdog & \confmatcat & \confmatmouse \\
+        \confmatdog   & 45          & 2           & 1             \\
+        \confmatcat   & 1           & 48          & 3             \\
+        \confmatmouse & 0           & 2           & 46            \\
+    };
+
+    % Labels
+    \node[above=0.1cm of confmat-1-2] {\iflanguage{ngerman}{Vorhergesagt (Predicted)}{Predicted}};
+    \node[rotate=90, left=1.0cm of confmat-2-1] {\iflanguage{ngerman}{Tatsächlich (Actual)}{Actual}};
+
+\end{tikzpicture}

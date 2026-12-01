@@ -48,7 +48,7 @@
       \usebeamerfont{author in head/foot}\hspace*{2ex}\insertshortauthor
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
-      \usebeamerfont{title in head/foot}\insertshorttitle{},~Abschnitt~\insertsectionnumber%
+      \usebeamerfont{title in head/foot}\insertshorttitle{},~\iflanguage{ngerman}{Abschnitt}{Section}~\insertsectionnumber%
     \end{beamercolorbox}%
     \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}%
       \usebeamerfont{date in head/foot}\insertframenumber{}/\inserttotalframenumber\hspace*{2ex}
@@ -73,7 +73,7 @@
 % FONT ENCODING
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[ngerman]{babel}
+\usepackage{babel}
 \usepackage{csquotes}
 
 % MATH PACKAGES
@@ -84,39 +84,20 @@
 \usepackage{tikz}
 \usepackage{svg}
 \usetikzlibrary{shapes, arrows, matrix, positioning}
-\graphicspath{
-  {./resources/},
-  {./resources/images/},
-}
-
 \usepackage{caption}
 \captionsetup{labelformat=empty,labelsep=none}
 
 % BIBLIOGRAPHY
 \usepackage[style=alphabetic,giveninits=true,backend=biber]{biblatex}
 \def\bibfont{\footnotesize}
-\addbibresource{./resources/bib/references.bib}
+\addbibresource{../shared/references.bib}
 
 % CUSTOM COMMANDS
 \newcommand{\thkoeln}{\textbf{TH Köln}}
 
-% DOCUMENT METADATA
-\title[DLO]{Deep Learning und Objekterkennung}
-\subtitle{Vorlesung an der TH Köln, SoSe 2026}
-\author[Luca Uckermann]{Luca Uckermann}
-\institute[TH Köln]{
-  %\thkoeln\\
-  \includegraphics[width=0.2\textwidth]{./resources/thk_logo.png}\\\vspace{0.5cm}
-  Fakultät für Informations-, Medien- und Elektrotechnik\\
-  Institut für Medien- und Phototechnik\\
-}
-\date{\today}
+\input{../shared/colors.tex}
 
 \hypersetup{
-  pdfauthor={Luca Uckermann},
-  pdftitle={Deep Learning und Objekterkennung},
-  pdfsubject={Vorlesung an der TH Köln, SoSe 2026},
-  pdfkeywords={Deep Learning, Objekterkennung, TH Köln, Vorlesung},
   bookmarksnumbered=true,
   pdfstartview=FitH,
   hidelinks
